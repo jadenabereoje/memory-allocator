@@ -56,6 +56,27 @@ block_header *request_space(size_t size) {
 
 }
 
+void split_block( block_header *block, size_t size) {
+    size_t old_size = block->size;
+    if(old_size < size + sizeof(block_header) +8) {
+        return;
+    }
+    block_header *new_block = (block_header *)((char *)(block +1) + size);
+    new_block->size = old_size - size - sizeof(block_header);
+    new_block->free = 1;
+    block->size = size;
+    new_block->next = block->next;
+    new_block->prev = block;
+    
+    if(new_block->next !=NULL) {
+        new_block->next->prev = new_block;
+    } else {
+        tail = new_block;
+    }
+    block->next = new_block;
+    
+}
+
 
 void *my_malloc(size_t size) {
     
@@ -121,14 +142,7 @@ void *my_realloc(void *ptr, size_t new_size) {
     return new_ptr;
 }
 
-// void split_block( block_header *block, size_t size) {
-    
-//     size_t old_size = block->size;
-//     if(old_size < request_space(size) + sizeof(block_header) +8) {
-//         return;
-//     }
-    
-// }
+
 
 // void coalesce( block_header *block) {
 //     if( block-> next !=NULL && block->next->free ==0) {
